@@ -89,9 +89,16 @@ pub struct Map {
     pub ends: Vec<Vec<(usize, usize)>>,
     /// The first way to build.
     pub build: usize,
+    /// Tickets of games begun before a mistake in them was found, which stand in for others here.
+    pub old_tickets: Vec<u8>,
 }
 
 impl Map {
+    /// A ticket's number for the site, where the old tickets come after all others.
+    pub fn shown(&self, c: u8) -> usize {
+        self.old_tickets.iter().position(|&x| x == c).map_or(c as usize, |i| self.tickets.len() + i)
+    }
+
     /// After the last way to build.
     pub fn pay(&self) -> usize {
         self.build + self.builds.len()
@@ -132,7 +139,8 @@ fn payments(i: usize, r: &Route, nordic: bool, out: &mut Vec<Build>) {
     }
 }
 
-fn load(rules: Rules, text: &str) -> Map {
+/// `old`: with the `old_tickets` of the file in place of the right ones.
+fn load(rules: Rules, text: &str, old: bool) -> Map {
     let v: Value = serde_json::from_str(text).unwrap();
     let list = |k: &str| v[k].as_array().unwrap();
     let int = |x: &Value| x.as_u64().unwrap() as u8;
@@ -155,8 +163,13 @@ fn load(rules: Rules, text: &str) -> Map {
     for i in 0..routes.len() {
         routes[i].twin = (0..routes.len()).find(|&j| j != i && ends_of(&routes[j]) == ends_of(&routes[i]));
     }
-    let tickets: Vec<Ticket> = list("tickets").iter()
-        .map(|t| Ticket { a: city(&t["a"]), b: city(&t["b"]), points: int(&t["points"]) }).collect();
+    let ticket = |t: &Value| Ticket { a: city(&t["a"]), b: city(&t["b"]), points: int(&t["points"]) };
+    let mut tickets: Vec<Ticket> = list("tickets").iter().map(ticket).collect();
+    let mut old_tickets = Vec::new();
+    for t in v["old_tickets"].as_array().into_iter().flatten().filter(|_| old) {
+        old_tickets.push(int(&t["id"]));
+        tickets[int(&t["id"]) as usize] = ticket(t);
+    }
     assert!(cities <= MAX_CITIES && routes.len() <= MAX_ROUTES && tickets.len() <= MAX_TICKETS && rules.deal <= MAX_OFFER);
     let (mut builds, mut ends) = (Vec::new(), vec![Vec::new(); cities]);
     for (i, r) in routes.iter().enumerate() {
@@ -164,24 +177,37 @@ fn load(rules: Rules, text: &str) -> Map {
         ends[r.a].push((i, r.b));
         ends[r.b].push((i, r.a));
     }
-    Map { build: KEEP + (1 << rules.deal) - 1, rules, cities, routes, tickets, builds, ends }
+    Map { build: KEEP + (1 << rules.deal) - 1, rules, cities, routes, tickets, builds, ends, old_tickets }
 }
 
 static USA: LazyLock<Map> = LazyLock::new(|| load(
     Rules { game: "ticket_to_ride", players: (2, 5), trains: 45, deal: 3, both_from: 4, path_bonus: 10, ticket_bonus: 0,
             tours: false, nordic: false },
-    include_str!("../data/ticket_to_ride.json")));
+    include_str!("../data/ticket_to_ride.json"), false));
 
 static NORDIC: LazyLock<Map> = LazyLock::new(|| load(
     Rules { game: "ticket_to_ride_nordic", players: (2, 3), trains: 40, deal: 5, both_from: 3, path_bonus: 0, ticket_bonus: 10,
             tours: false, nordic: true },
-    include_str!("../data/ticket_to_ride_nordic.json")));
+    include_str!("../data/ticket_to_ride_nordic.json"), false));
 
-static INDIA: LazyLock<Map> = LazyLock::new(|| load(
-    Rules { game: "ticket_to_ride_india", players: (2, 4), trains: 45, deal: 4, both_from: 4, path_bonus: 10, ticket_bonus: 0,
-            tours: true, nordic: false },
-    include_str!("../data/ticket_to_ride_india.json")));
+fn india(old: bool) -> Map {
+    let rules = Rules { game: "ticket_to_ride_india", players: (2, 4), trains: 45, deal: 4, both_from: 4, path_bonus: 10, ticket_bonus: 0,
+            tours: true, nordic: false };
+    load(rules, include_str!("../data/ticket_to_ride_india.json"), old)
+}
+
+static INDIA: LazyLock<Map> = LazyLock::new(|| india(false));
+/// Until 2026-12-30 one ticket was wrong. Games begun before are played on with it.
+static OLD_INDIA: LazyLock<Map> = LazyLock::new(|| india(true));
 
 pub fn maps() -> [&'static Map; 3] {
     [&USA, &NORDIC, &INDIA]
+}
+
+/// `old_tickets`: for a game begun before its tickets were put right.
+pub fn map_of(game: &str, old_tickets: bool) -> Option<&'static Map> {
+    if old_tickets {
+        return (game == INDIA.rules.game).then_some(&*OLD_INDIA);
+    }
+    maps().into_iter().find(|m| m.rules.game == game)
 }

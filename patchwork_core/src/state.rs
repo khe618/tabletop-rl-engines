@@ -28,7 +28,10 @@ use crate::rng::Rng;
 
 pub const END: u8 = 53;
 pub const INCOMES: [u8; 9] = [5, 11, 17, 23, 29, 35, 41, 47, 53];
-pub const LEATHERS: [u8; 5] = [20, 26, 32, 44, 50];
+/// The spaces with a leather patch, on the newer board and, for games begun before 2026-12-30, on that of the
+/// first printing: Uwe Rosenberg moved the first ones on. The two differ in nothing else.
+pub const LEATHERS: [[u8; N_LEATHERS]; 2] = [[26, 32, 38, 44, 50], [20, 26, 32, 44, 50]];
+pub const N_LEATHERS: usize = 5;
 pub const START_BUTTONS: i16 = 5;
 pub const SQUARE: usize = 7;
 pub const SQUARE_POINTS: i16 = 7;
@@ -73,6 +76,8 @@ pub struct State {
     pub first: u8,
     /// Leather patches that are gone.
     pub leathers: u8,
+    /// Which of the two boards (`LEATHERS`).
+    pub board: u8,
     pub on_circle: u8,
     circle: [u8; PATCHES],
 }
@@ -99,8 +104,14 @@ impl State {
         }
         State {
             filled: [!QUILT; 2], buttons: [START_BUTTONS; 2], income: [0; 2], time: [0; 2], turn: 0, hand: NOTHING,
-            square: NOBODY, first: NOBODY, leathers: 0, on_circle: PATCHES as u8, circle,
+            square: NOBODY, first: NOBODY, leathers: 0, board: 0,
+            on_circle: PATCHES as u8, circle,
         }
+    }
+
+    /// The spaces whose leather patch nobody has yet.
+    pub fn leathers_left(&self) -> &'static [u8] {
+        &LEATHERS[self.board as usize][self.leathers as usize..]
     }
 
     /// For `from_bytes`: each field in order, the lowest byte first.
@@ -111,22 +122,23 @@ impl State {
         out.extend(self.time);
         out.extend([self.turn, self.hand, self.square, self.first, self.leathers, self.on_circle]);
         out.extend(self.circle);
+        out.push(self.board);
         out
     }
 
     /// None if that can't be a position.
     pub fn from_bytes(x: &[u8]) -> Option<Self> {
-        let x: &[u8; 46 + PATCHES] = x.try_into().ok()?;
+        let x: &[u8; 47 + PATCHES] = x.try_into().ok()?;
         let cells = |i: usize| u128::from_le_bytes(std::array::from_fn(|k| x[16 * i + k]));
         let buttons = |i: usize| i16::from_le_bytes([x[32 + 2 * i], x[33 + 2 * i]]);
         let s = State {
             filled: [cells(0), cells(1)], buttons: [buttons(0), buttons(1)], income: [x[36], x[37]],
             time: [x[38], x[39]], turn: x[40], hand: x[41], square: x[42], first: x[43], leathers: x[44],
-            on_circle: x[45], circle: std::array::from_fn(|i| x[46 + i]),
+            on_circle: x[45], circle: std::array::from_fn(|i| x[46 + i]), board: x[46 + PATCHES],
         };
         let fine = s.filled.iter().all(|f| f & !QUILT == !QUILT) && s.time.iter().all(|&t| t <= END) && s.turn < 2
             && (s.hand == NOTHING || PIECES.get(s.hand as usize).is_some_and(|_| s.fits(s.seat(), s.hand as usize)))
-            && s.square <= NOBODY && s.first <= NOBODY && s.leathers as usize <= LEATHERS.len()
+            && s.square <= NOBODY && s.first <= NOBODY && s.leathers as usize <= N_LEATHERS && (s.board as usize) < LEATHERS.len()
             && s.on_circle as usize <= PATCHES && s.circle.iter().all(|&k| (k as usize) < PATCHES);
         fine.then_some(s)
     }
@@ -254,7 +266,7 @@ impl State {
             log(Event::End { seat });
         }
         // no move is long enough to get two
-        if LEATHERS.get(self.leathers as usize).is_some_and(|&h| h <= to) {
+        if self.leathers_left().first().is_some_and(|&h| h <= to) {
             self.leathers += 1;
             let lost = self.filled[p] == u128::MAX;
             if !lost {

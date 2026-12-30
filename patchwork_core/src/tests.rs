@@ -128,21 +128,45 @@ fn a_income_pays_for_the_patch_just_placed() {
 #[test]
 fn a_leather_goes_to_the_first_and_is_placed_at_once() {
     let mut s = State::new(1);
-    s.time = [18, 20];
+    s.time = [24, 26];
     s.leathers = 0;
     s.step(0, &mut quiet());
-    assert_eq!((s.time, s.hand as usize, s.turn, s.leathers), ([21, 20], LEATHER, 0, 1));
+    assert_eq!((s.time, s.hand as usize, s.turn, s.leathers), ([27, 26], LEATHER, 0, 1));
     assert_eq!(s.legal().len(), 81);
     s.step(at(LEATHER, &[80]), &mut quiet());
     assert_eq!((s.turn, s.open(0), s.hand), (1, 80, NOTHING));
     s.step(0, &mut quiet());
     assert_eq!((s.hand, s.turn), (NOTHING, 0));
     // a full quilt has no use for one
-    s.time = [24, 25];
+    s.time = [30, 31];
     s.turn = 0;
     s.filled[0] = u128::MAX;
     s.step(0, &mut quiet());
     assert_eq!((s.leathers, s.hand, s.turn), (2, NOTHING, 1));
+}
+
+#[test]
+fn games_from_before_keep_the_first_printing_s_board() {
+    let mut rng = Rng(4);
+    for (board, spaces) in LEATHERS.iter().enumerate() {
+        for seed in 0..20 {
+            let mut s = State::new(seed);
+            s.board = board as u8;
+            let mut got = Vec::new();
+            while !s.is_over() {
+                let legal = s.legal();
+                let (left, seat) = (s.leathers_left(), s.seat());
+                s.step(legal[rng.below(legal.len())], &mut quiet());
+                if s.leathers_left().len() < left.len() {
+                    assert!(s.time[seat] >= left[0]);
+                    got.push(left[0]);
+                }
+                // nobody is past a space whose patch still lies there
+                assert!(s.leathers_left().iter().all(|&h| s.time.iter().all(|&t| t < h)));
+            }
+            assert_eq!(got, spaces);
+        }
+    }
 }
 
 #[test]
@@ -241,7 +265,7 @@ fn positions_as_bytes() {
         }
     }
     let good = State::new(1).to_bytes();
-    for (i, x) in [(0, 0), (38, 54), (40, 2), (41, 40), (42, 3), (44, 6), (45, 34), (50, 33)] {
+    for (i, x) in [(0, 0), (38, 54), (40, 2), (41, 40), (42, 3), (44, 6), (45, 34), (50, 33), (79, 2)] {
         let mut bad = good.clone();
         bad[i] = x;
         assert_eq!(State::from_bytes(&bad).is_some(), good[i] == x, "byte {i}");

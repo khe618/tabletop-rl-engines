@@ -4,7 +4,7 @@
 use crate::patches::PIECES;
 use crate::facts::Facts;
 use crate::rng::Rng;
-use crate::state::{incomes_after, State, END, FIRST_PLACE, LEATHERS, NOBODY, NOTHING, OPEN_COST, REACH};
+use crate::state::{incomes_after, State, END, FIRST_PLACE, NOBODY, NOTHING, OPEN_COST, REACH};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Bot {
@@ -67,7 +67,7 @@ pub fn act(bot: Bot, s: &State, rng: &mut Rng) -> usize {
         }
         // points by the end; time is money, since advancing pays a button a space
         let to = (s.time[p] + g.time).min(END);
-        let leather = LEATHERS.get(s.leathers as usize).is_some_and(|&j| to >= j);
+        let leather = s.leathers_left().first().is_some_and(|&j| to >= j);
         let incomes = incomes_after(s.time[p]) as i32;
         let fill = i32::from(OPEN_COST) * i32::from(g.size) + i32::from(g.income) * incomes;
         fill - i32::from(g.cost) - i32::from(to - s.time[p]) + 2 * i32::from(leather) + i32::from(to <= s.time[1 - p])

@@ -186,7 +186,7 @@
   {"a": "Delhi", "b": "Chittagong", "points": 9},
   {"a": "Bhatinda", "b": "Manmad", "points": 9},
   {"a": "Jacobabad", "b": "Ratiam", "points": 9},
-  {"a": "Ahmadabad", "b": "Waltain", "points": 9},
+  {"a": "Ambala", "b": "Waltain", "points": 9},
   {"a": "Jodhpur", "b": "Guntakal", "points": 9},
   {"a": "Peshawar", "b": "Bhopal", "points": 9},
   {"a": "Delhi", "b": "Indur", "points": 9},
@@ -209,5 +209,8 @@
   {"a": "Lahore", "b": "Wadi", "points": 13},
   {"a": "Bhatinda", "b": "Bezwada", "points": 13},
   {"a": "Peshawar", "b": "Madras", "points": 17}
+ ],
+ "old_tickets": [
+  {"id": 35, "a": "Ahmadabad", "b": "Waltain", "points": 9}
  ]
 }
