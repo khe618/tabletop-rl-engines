@@ -1,0 +1,9 @@
+[package]
+name = "terraforming_mars_core"
+version = "0.1.0"
+edition = "2021"
+description = "Terraforming Mars (base game), 2 to 5 players"
+license = "MIT"
+publish = false
+
+[dependencies]

@@ -1,0 +1,10 @@
+[package]
+name = "wingspan_core"
+version = "0.1.0"
+edition = "2021"
+description = "Wingspan (base game), 2 to 5 players"
+license = "MIT"
+publish = false
+
+[dependencies]
+serde_json = "1"

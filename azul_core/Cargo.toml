@@ -1,0 +1,9 @@
+[package]
+name = "azul_core"
+version = "0.1.0"
+edition = "2021"
+description = "Azul (base game), 2 to 4 players"
+license = "MIT"
+publish = false
+
+[dependencies]

@@ -1,0 +1,9 @@
+[package]
+name = "duel_core"
+version = "0.1.0"
+edition = "2021"
+description = "7 Wonders Duel (base game), 2 players"
+license = "MIT"
+publish = false
+
+[dependencies]

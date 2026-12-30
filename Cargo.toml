@@ -1,0 +1,16 @@
+[workspace]
+resolver = "2"
+members = [
+    "azul_core",
+    "carcassonne_core",
+    "catan_core",
+    "dominion_core",
+    "duel_core",
+    "patchwork_core",
+    "splendor_core",
+    "terraforming_mars_core",
+    "ttr_core",
+    "wingspan_core",
+    "wonders_core",
+    "tests",
+]

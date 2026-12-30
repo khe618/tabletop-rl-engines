@@ -1,0 +1,9 @@
+[package]
+name = "patchwork_core"
+version = "0.1.0"
+edition = "2021"
+description = "Patchwork, 2 players"
+license = "MIT"
+publish = false
+
+[dependencies]

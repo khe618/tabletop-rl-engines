@@ -1,0 +1,9 @@
+[package]
+name = "catan_core"
+version = "0.1.0"
+edition = "2021"
+description = "Catan (base game), 3 or 4 players"
+license = "MIT"
+publish = false
+
+[dependencies]

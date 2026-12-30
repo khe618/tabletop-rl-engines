@@ -1,0 +1,10 @@
+[package]
+name = "splendor_core"
+version = "0.1.0"
+edition = "2021"
+description = "Splendor (base game), 2 to 4 players"
+license = "MIT"
+publish = false
+
+[dependencies]
+serde_json = "1"

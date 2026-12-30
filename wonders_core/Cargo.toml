@@ -1,0 +1,10 @@
+[package]
+name = "wonders_core"
+version = "0.1.0"
+edition = "2021"
+description = "7 Wonders (2nd edition), 3 to 7 players"
+license = "MIT"
+publish = false
+
+[dependencies]
+serde_json = "1"

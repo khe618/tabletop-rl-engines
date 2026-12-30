@@ -1,0 +1,11 @@
+[package]
+name = "ttr_core"
+version = "0.1.0"
+edition = "2021"
+description = "Ticket to Ride: USA (2 to 5 players), Nordic Countries (2 or 3) and India (2 to 4)"
+license = "MIT"
+publish = false
+
+[dependencies]
+serde_json = "1"
+sha2 = "0.10"
