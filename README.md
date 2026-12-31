@@ -10,6 +10,8 @@ connecting your own bot to the site.
 | `catan_core` | Catan | 3 or 4 |
 | `dominion_core` | Dominion (second edition) | 2 to 4 |
 | `duel_core` | 7 Wonders Duel | 2 |
+| `five_tribes_core` | Five Tribes | 2 to 4 |
+| `great_western_trail_core` | Great Western Trail (second edition) | 2 to 4 |
 | `patchwork_core` | Patchwork | 2 |
 | `root_core` | Root | 2 to 4 |
 | `splendor_core` | Splendor | 2 to 4 |

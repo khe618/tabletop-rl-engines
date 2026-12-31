@@ -6,6 +6,8 @@ members = [
     "catan_core",
     "dominion_core",
     "duel_core",
+    "five_tribes_core",
+    "great_western_trail_core",
     "patchwork_core",
     "root_core",
     "splendor_core",

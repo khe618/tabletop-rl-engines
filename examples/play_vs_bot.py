@@ -18,7 +18,7 @@ import sys
 import time
 
 SITE = "https://tabletoprl.com"
-BOT = {"kind": "bot", "bot": "agent:v3/latest.npz"}
+BOT = {"kind": "bot", "bot": "agent:v4/latest.npz"}
 
 def choose(legal: list[dict]) -> dict:
     """Your agent goes here: return one of the legal moves. Each has an

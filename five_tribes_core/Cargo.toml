@@ -1,0 +1,9 @@
+[package]
+name = "five_tribes_core"
+version = "0.1.0"
+edition = "2021"
+description = "Five Tribes (base game), 2 to 4 players"
+license = "MIT"
+publish = false
+
+[dependencies]
