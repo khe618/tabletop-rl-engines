@@ -70,6 +70,10 @@ name = "duel_core"
 version = "0.1.0"
 
 [[package]]
+name = "five_tribes_core"
+version = "0.1.0"
+
+[[package]]
 name = "generic-array"
 version = "0.14.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -124,6 +128,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "root_core"
+version = "0.1.0"
+
+[[package]]
 name = "serde"
 version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -175,10 +183,6 @@ dependencies = [
  "cpufeatures",
  "digest",
 ]
-
-[[package]]
-name = "root_core"
-version = "0.1.0"
 
 [[package]]
 name = "splendor_core"
