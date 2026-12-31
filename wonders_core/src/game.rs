@@ -471,12 +471,12 @@ impl Game {
     }
 
     #[inline]
-    fn is_dup(&self, p: usize, card: u8) -> bool {
+    pub fn is_dup(&self, p: usize, card: u8) -> bool {
         self.info[p].names & (1u128 << data().cards[card as usize].name_idx) != 0
     }
 
     #[inline]
-    fn chain_free(&self, p: usize, card: u8) -> bool {
+    pub fn chain_free(&self, p: usize, card: u8) -> bool {
         data().cards[card as usize].chain_in & self.info[p].chains != 0
     }
 
@@ -523,7 +523,12 @@ impl Game {
         self.info[p].powers & power != 0
     }
 
-    fn free_build_applies(&self, p: usize, card: u8, kind: Decision) -> bool {
+    /// Cheapest trade (left, right) that makes `cost` payable, whatever it costs.
+    pub fn trade_price(&self, p: usize, cost: &Cost) -> Option<(u8, u8)> {
+        splits(&cost.res, &self.market(p)).first().copied()
+    }
+
+    pub fn free_build_applies(&self, p: usize, card: u8, kind: Decision) -> bool {
         let pw = self.info[p].powers;
         if pw == 0 {
             return false;
@@ -884,7 +889,7 @@ impl Game {
         c
     }
 
-    fn immediate_coins(&self, p: usize, effects: &[Effect]) -> i32 {
+    pub fn immediate_coins(&self, p: usize, effects: &[Effect]) -> i32 {
         let mut g = 0;
         for e in effects {
             match *e {

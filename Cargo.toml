@@ -7,6 +7,7 @@ members = [
     "dominion_core",
     "duel_core",
     "patchwork_core",
+    "root_core",
     "splendor_core",
     "terraforming_mars_core",
     "ttr_core",

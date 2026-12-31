@@ -11,6 +11,7 @@ connecting your own bot to the site.
 | `dominion_core` | Dominion (second edition) | 2 to 4 |
 | `duel_core` | 7 Wonders Duel | 2 |
 | `patchwork_core` | Patchwork | 2 |
+| `root_core` | Root | 2 to 4 |
 | `splendor_core` | Splendor | 2 to 4 |
 | `terraforming_mars_core` | Terraforming Mars | 2 to 5 |
 | `ttr_core` | Ticket to Ride: USA, Nordic Countries, India | 2 to 5, 2 or 3, 2 to 4 |

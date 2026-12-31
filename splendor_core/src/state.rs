@@ -115,6 +115,17 @@ impl Seat {
         self.tokens.iter().sum()
     }
 
+    /// The gold needed for a card, and whether anything else is paid for it.
+    fn price(&self, c: u8) -> (u8, bool) {
+        let (cost, mut gold, mut paid) = (&card(c).cost, 0, 0);
+        for i in 0..NC {
+            let owed = cost[i].saturating_sub(self.bonus[i]);
+            gold += owed.saturating_sub(self.tokens[i]);
+            paid |= owed.min(self.tokens[i]);
+        }
+        (gold, paid > 0)
+    }
+
     /// The tokens paid for a card with as little gold as possible; None: too expensive.
     fn payment(&self, c: u8) -> Option<Tokens> {
         let (mut pay, mut gold) = ([0; NC + 1], 0);
@@ -265,11 +276,9 @@ impl State {
             (0..N_LEVELS).filter(|&i| self.decks[i].n > 0).for_each(|i| m |= 1 << (RESERVE_DECK + i));
         }
         for place in 0..N_PLACES {
-            if let Some(pay) = self.card_at(self.turn, place).and_then(|c| me.payment(c)) {
-                m |= 1 << (BUY + place);
-                if me.tokens[GOLD] > pay[GOLD] && pay[..NC].iter().any(|&n| n > 0) {
-                    m |= 1 << (BUY_CHOOSE + place);
-                }
+            if let Some((gold, paid)) = self.card_at(self.turn, place).map(|c| me.price(c)) {
+                m |= Mask::from(gold <= me.tokens[GOLD]) << (BUY + place);
+                m |= Mask::from(gold < me.tokens[GOLD] && paid) << (BUY_CHOOSE + place);
             }
         }
         if m == 0 { 1 << PASS } else { m }
@@ -324,11 +333,18 @@ impl State {
         if a >= N_ACTIONS || !has(self.legal(), a) {
             return Err(format!("illegal action {a} for seat {p} in phase {:?}", self.phase));
         }
+        self.play(a);
+        Ok(())
+    }
+
+    /// `step` for the seat to act and an action that is known to be legal.
+    pub fn play(&mut self, a: usize) {
+        let p = self.turn;
         match self.phase {
             Phase::Turn => {
                 self.act(p, a);
                 if self.phase == Phase::Pay {
-                    return Ok(());
+                    return;
                 }
             }
             Phase::Return => {
@@ -338,7 +354,7 @@ impl State {
             Phase::Noble => {
                 self.visit(p, a - VISIT);
                 self.next();
-                return Ok(());
+                return;
             }
             Phase::Pay if a == PAID => {
                 let (place, pay) = self.paying.take().expect("a payment");
@@ -348,11 +364,10 @@ impl State {
                 let pay = &mut self.paying.as_mut().expect("a payment").1;
                 pay[a - SWAP] -= 1;
                 pay[GOLD] += 1;
-                return Ok(());
+                return;
             }
         }
         self.end_turn(p);
-        Ok(())
     }
 
     fn act(&mut self, p: usize, a: usize) {
